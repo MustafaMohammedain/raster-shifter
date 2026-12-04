@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raster Shifter</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" class="logo">
+    <div>
+      <h1>Raster Shifter</h1>
+      <p class="sub">Reposition rasters in X/Y losslessly (GeoTIFF &amp; COG) or apply a constant Z offset to DEMs.</p>
+    </div>
+  </div>
+  <span class="ver" id="ver"></span>
+</header>
+
+<main class="grid">
+  <!-- Files -->
+  <section class="card files">
+    <div class="card-head">
+      <h2>Rasters <span class="count" id="count">0</span></h2>
+      <div class="actions">
+        <button class="btn" id="addFiles">Add files</button>
+        <button class="btn" id="addFolder">Add folder</button>
+        <button class="btn ghost" id="clear" disabled>Clear</button>
+      </div>
+    </div>
+    <div id="fileList" class="file-list">
+      <div class="empty" id="empty">
+        <p>No rasters yet.</p>
+        <p class="muted">GeoTIFF and COG are shifted losslessly. Other formats are copied to a new GeoTIFF.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="card settings">
+    <h2>Shift</h2>
+    <div class="row3">
+      <label class="field"><span>dX <em>east +</em></span><input id="dx" type="number" step="any" placeholder="0"></label>
+      <label class="field"><span>dY <em>north +</em></span><input id="dy" type="number" step="any" placeholder="0"></label>
+      <label class="field"><span>Unit</span><select id="unit"></select></label>
+    </div>
+    <p class="hint">Converted to each raster's CRS units: metres, feet or degrees.</p>
+
+    <label class="field"><span>dZ <em>pixel values</em></span><input id="dz" type="number" step="any" placeholder="0"></label>
+    <p class="hint">Added as-is to every valid pixel (NoData stays NoData). Single-band rasters only, e.g. DEMs.</p>
+
+    <h2 class="mt">Output</h2>
+    <div class="out-row">
+      <div class="out-path" id="outLabel">Same folder as each input</div>
+      <button class="btn" id="outPick">Choose…</button>
+      <button class="btn ghost" id="outReset" hidden>Reset</button>
+    </div>
+    <div class="row2">
+      <label class="field"><span>Name suffix</span><input id="suffix" type="text"></label>
+      <label class="check"><input id="overwrite" type="checkbox"> Overwrite existing</label>
+    </div>
+
+    <button class="btn primary big" id="run" disabled>Shift rasters</button>
+    <div class="progress" id="progress" hidden>
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="pmsg" id="pmsg"></div>
+    </div>
+  </section>
+
+  <!-- Preview / results -->
+  <section class="card preview">
+    <div class="card-head">
+      <h2 id="pvTitle">Preview</h2>
+      <button class="btn ghost" id="openOut" hidden>Open output folder</button>
+    </div>
+    <div id="pv" class="pv"><p class="muted">Add rasters and enter a shift to see the new coordinates.</p></div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

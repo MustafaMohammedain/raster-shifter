@@ -1,0 +1,20 @@
+# Python caches & build temp
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Generated plugin archives & local design drafts
+dist/
+outputs/
+
+# Runtime outputs & OS artifacts
+*.part
+rastershift_log_*.json
+.DS_Store
+Thumbs.db
