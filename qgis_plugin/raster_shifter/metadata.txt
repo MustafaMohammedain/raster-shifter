@@ -3,7 +3,7 @@ name=Raster Shifter
 qgisMinimumVersion=3.22
 qgisMaximumVersion=4.99
 description=Shift rasters horizontally (losslessly for GeoTIFF & COG) and apply constant Z offsets to single-band DEMs.
-version=1.0.0
+version=1.0.1
 author=Mustafa Mohammedain
 email=114381626+MustafaMohammedain@users.noreply.github.com
 about=Raster Shifter repositions rasters horizontally (X/Y) and optionally applies a constant vertical offset (Z) to single-band elevation rasters such as DEMs.
@@ -14,7 +14,9 @@ about=Raster Shifter repositions rasters horizontally (X/Y) and optionally appli
     - Constant vertical (dZ) offsets for single-band rasters with NoData/NaN preservation and automatic Float32 overflow promotion.
     - Accessible directly from the upper Plugins toolbar icon, the Raster menu (interactive batch dialog with live preview), and the Processing Toolbox ("Shift Raster") for models, batch processing, and PyQGIS scripts.
     - Zero external dependencies: uses only GDAL, OSR, NumPy, and Qt provided by QGIS.
-changelog=1.0.0:
+changelog=1.0.1:
+    - Replace broad try/except/pass blocks with narrowed exception handling and debug logging to satisfy QGIS security scan (Bandit B110).
+    1.0.0:
     - Initial public release for QGIS 3.22+ and QGIS 4.x.
     - Interactive batch dialog accessible from the upper Plugins toolbar and Raster menu.
     - Processing Toolbox algorithm ("Shift Raster") with live CRS unit conversion and lossless GeoTIFF/COG patching.

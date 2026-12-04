@@ -8,8 +8,10 @@ Two ways of writing the output:
             sidecar files): read and write the pixels block by block.
 """
 
+import contextlib
 import datetime as _dt
 import json
+import logging
 import math
 import os
 import shutil
@@ -41,6 +43,7 @@ DEFAULT_SUFFIX = "_shifted"
 GEO_WARN_M = 0.01          # warn when a degree shift drifts more than 1 cm across the raster
 TAG_PREFIX = "RASTERSHIFT_"
 _COPY_CHUNK = 8 * 1024 * 1024
+_LOG = logging.getLogger(__name__)
 
 
 class CancelledError(Exception):
@@ -252,10 +255,8 @@ def _apply_patch(p, progress, cancel_check):
         os.replace(tmp, out)
     except Exception:
         if os.path.exists(tmp):
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(tmp)
-            except OSError:
-                pass
         raise
     return {"bytes_changed": "georeferencing tags only", "metadata_embedded": not p["input"]["is_cog"]}
 
@@ -398,14 +399,14 @@ def _write_pixels(p, dst_path, out_dtype, progress, cancel_check):
                     ci = sb.GetColorInterpretation()
                     if ci is not None:
                         db.SetColorInterpretation(ci)
-                except Exception:
-                    pass
+                except (RuntimeError, ValueError, TypeError) as exc:
+                    _LOG.debug("Skipping color interpretation on band %d: %s", b, exc)
                 try:
                     ct = sb.GetColorTable()
                     if ct is not None:
                         db.SetColorTable(ct)
-                except Exception:
-                    pass
+                except (RuntimeError, ValueError, TypeError) as exc:
+                    _LOG.debug("Skipping color table on band %d: %s", b, exc)
                 scale = sb.GetScale()
                 if scale is not None and scale != 1.0:
                     db.SetScale(scale)

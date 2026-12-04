@@ -1,5 +1,6 @@
 """Main QGIS plugin class registering the Plugins toolbar icon, Raster menu, and Processing provider."""
 
+import contextlib
 import os
 
 from qgis.core import QgsApplication
@@ -54,20 +55,16 @@ class RasterShifterPlugin:
 
     def unload(self):
         if self.dialog is not None:
-            try:
+            with contextlib.suppress(RuntimeError):
                 self.dialog.close()
                 self.dialog.deleteLater()
-            except RuntimeError:
-                pass
             self.dialog = None
 
         if self.action is not None:
             self.iface.removeToolBarIcon(self.action)
             self.iface.removePluginRasterMenu(APP_NAME, self.action)
-            try:
+            with contextlib.suppress(RuntimeError):
                 self.action.deleteLater()
-            except RuntimeError:
-                pass
             self.action = None
 
         if self.provider is not None:

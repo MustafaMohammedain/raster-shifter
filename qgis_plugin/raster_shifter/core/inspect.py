@@ -1,5 +1,6 @@
 """Read what Raster Shifter needs to know about a raster using GDAL/OSR."""
 
+import logging
 import os
 from contextlib import contextmanager
 
@@ -11,6 +12,7 @@ from .units import WGS84_A, WGS84_INV_F
 
 LOSSY_COMPRESSION = {"jpeg", "webp", "jxl"}
 SUPPORTED_EXT = (".tif", ".tiff", ".gtif", ".img", ".vrt", ".jp2", ".dem", ".asc", ".bil", ".nc")
+_LOG = logging.getLogger(__name__)
 
 _GDAL_TO_DTYPE = {
     gdal.GDT_Byte: "uint8",
@@ -118,8 +120,8 @@ def _ellipsoid(srs):
         name = srs.GetAttrValue("SPHEROID", 0) or "WGS 84 (assumed)"
         if a and a > 0:
             return float(a), float(inv_f or 0.0), name
-    except Exception:
-        pass
+    except (RuntimeError, ValueError, TypeError) as exc:
+        _LOG.debug("Falling back to WGS 84 ellipsoid: %s", exc)
     return WGS84_A, WGS84_INV_F, "WGS 84 (assumed)"
 
 
