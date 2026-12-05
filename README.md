@@ -33,9 +33,39 @@
 
 ---
 
+## Visual Examples (Real-World Data)
+
+### 1. Lossless Horizontal Shift (`X / Y`)
+
+A real 10 cm **swisstopo SWISSIMAGE (2024)** Cloud Optimized GeoTIFF of Bern, Switzerland (`EPSG:2056`, `2400×2200` RGB, YCbCr JPEG with 4 internal overviews) given an exaggerated survey offset, then realigned onto **OpenStreetMap** building footprints (`dX = +24 m`, `dY = -16 m`). Only **2 of 2,909,090 bytes** (`ModelTiepointTag`) are modified — pixel data, JPEG tiles, internal overviews, and COG layout remain bit-for-bit identical (`SHA-256` verified, `0` pixel difference, `26 ms`).
+
+![Lossless horizontal X/Y shift on a real 10 cm Swisstopo orthophoto COG aligned to OpenStreetMap buildings](docs/images/example-xy-shift.png)
+
+```bash
+python -m rastershift bern_ortho_10cm_cog.tif --dx 24 --dy -16 --unit m
+```
+
+### 2. Constant Vertical Elevation Offset (`dZ`)
+
+A real 1 m **USGS 3DEP LiDAR DEM** Cloud Optimized GeoTIFF of Lands End, San Francisco (`EPSG:26910`, `3000×2000` `Float32`) shifted vertically by **`dZ = +60 m`** (exaggerated for visual clarity). All **4,041,494** valid terrain cells shift uniformly while all **1,958,506** Pacific Ocean `NoData` cells (`-999999`, `32.6%`) remain 100% untouched, preserving `Float32` COG layout, `LZW` compression, 4 overviews, and `RASTERSHIFT_*` traceability tags.
+
+![3D perspective of a constant +60 m vertical dZ offset on a real 1 m USGS 3DEP LiDAR DEM with untouched ocean NoData](docs/images/example-dz-dem.png)
+
+```bash
+python -m rastershift sf_landsend_3dep_1m_cog.tif --dz 60 --suffix _dz60
+```
+
+*Open data attribution: Orthophoto `© swisstopo` ([SWISSIMAGE 10 cm](https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10), Open Government Data); building footprints `© OpenStreetMap contributors` ([ODbL](https://www.openstreetmap.org/copyright)); elevation data courtesy of the [U.S. Geological Survey 3DEP](https://www.usgs.gov/3d-elevation-program) (`CA_SanFrancisco_B23`, U.S. Public Domain).*
+
+---
+
 ## Use in QGIS
 
 The QGIS plugin uses only the GDAL, OSR, NumPy, and PyQt libraries bundled with QGIS — **no extra Python packages are required**.
+
+![Raster Shifter QGIS Plugin dialog showing a multi-CRS real-world batch preview across LV95, UTM 10N, and WGS 84](docs/images/ui-qgis-dialog.png)
+
+*Interactive QGIS batch dialog previewing a `+24 m / -16 m` lossless X/Y shift across three real-world COGs in different CRSs (`CH1903+ / LV95`, `NAD83 / UTM zone 10N`, and automatic ellipsoidal metre-to-degree conversion for `WGS 84`).*
 
 ### Launch
 
@@ -133,6 +163,8 @@ Raster Shifter/
 ├── README.md
 ├── Raster Shifter.pyw              # Desktop app launcher
 ├── requirements.txt                # Standalone app / CLI dependencies
+├── docs/
+│   └── images/                     # Real-world visual examples & QGIS UI screenshot
 ├── qgis_plugin/
 │   └── raster_shifter/             # Zero-dependency QGIS plugin (GDAL/OSR + PyQt)
 │       ├── core/                   # Engine, lossless TIFF patcher, CRS unit math
